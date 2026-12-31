@@ -1,6 +1,7 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
+import { getPool } from "./db/pool.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -17,14 +18,17 @@ app.use(express.json());
 
 app.get("/health", async (req, res) => {
   try {
+    await getPool().query("SELECT 1")
     res.json({
       status: "OK",
       service: "agentic-calendar-app",
+      database: "up",
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Internal Sever Error",
+    res.status(503).json({
+      status: "error",
+      service: "agentic-calendar-app",
+      database: "down",
     });
   }
 });
